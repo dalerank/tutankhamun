@@ -25,13 +25,33 @@ jobs:
         java-version: 17
     - uses: android-actions/setup-android@v3
       with:
-        packages: platform-tools platforms;android-36 build-tools;36.0.0 ndk;27.2.12479018 cmake;3.22.1
+        packages: platform-tools platforms;android-36 build-tools;36.0.0 build-tools;35.0.0 ndk;27.2.12479018 cmake;3.22.1
     - uses: actions/cache@v4
       with:
         path: |
           ~/.gradle/caches
           ~/.gradle/wrapper
         key: gradle-${{ hashFiles('android/**/*.gradle', 'android/gradle/wrapper/gradle-wrapper.properties') }}
+    # Akhenaten's engine, the app's second game (android/settings.gradle): master of dalerank/Akhenaten, its native
+    # libraries built by its own Gradle build into its android/prebuilt and _deps, kept in the cache between runs.
+    - uses: actions/checkout@v4
+      with:
+        repository: dalerank/Akhenaten
+        ref: master
+        path: akhenaten
+    - uses: actions/cache@v4
+      with:
+        path: |
+          akhenaten/android/prebuilt
+          akhenaten/android/akhenaten/src/main/cpp/_deps
+        key: akhenaten-deps-${{ hashFiles('akhenaten/android/akhenaten/build.gradle') }}
+    - name: build Akhenaten's native libraries
+      working-directory: akhenaten/android
+      run: |
+        export ANDROID_NDK="$ANDROID_HOME/ndk/27.2.12479018"
+        export CMAKE="$ANDROID_HOME/cmake/3.22.1/bin/cmake"
+        export PATH="$ANDROID_HOME/cmake/3.22.1/bin:$PATH"
+        bash ./gradlew --no-daemon :akhenaten:buildAllDependencies
     # As in Julius (Gradle Play Publisher) and Akhenaten (a v* tag): the bundle signed with the upload key of the
     # secrets (ANDROID_UPLOAD_KEYSTORE: the .jks in base64; ANDROID_UPLOAD_STORE_PASSWORD, ANDROID_UPLOAD_KEY_ALIAS,
     # ANDROID_UPLOAD_KEY_PASSWORD), uploaded with the service account's key (PLAY_SERVICE_ACCOUNT_JSON); the release
@@ -39,6 +59,7 @@ jobs:
     - name: build and publish
       working-directory: android
       env:
+        AKHENATEN_DIR: ${{ github.workspace }}/akhenaten
         UPLOAD_KEYSTORE: ${{ secrets.ANDROID_UPLOAD_KEYSTORE }}
         TUTANKHAMUN_UPLOAD_STORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_STORE_PASSWORD }}
         TUTANKHAMUN_UPLOAD_KEY_ALIAS: ${{ secrets.ANDROID_UPLOAD_KEY_ALIAS }}

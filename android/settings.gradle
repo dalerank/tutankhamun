@@ -1,3 +1,6 @@
+// The Android build: the app (app/), SDL2's Java glue shared by both engines (sdl/) and, when a checkout of
+// Akhenaten is named, Akhenaten's engine as a second library (akhenaten/). The checkout is akhenaten.dir of
+// local.properties or the AKHENATEN_DIR environment variable (the CI's checkout of dalerank/Akhenaten).
 pluginManagement {
     repositories {
         google()
@@ -15,3 +18,19 @@ dependencyResolutionManagement {
 
 rootProject.name = 'tutankhamun'
 include ':app'
+include ':sdl'
+
+def localProperties = new Properties()
+def localPropertiesFile = file('local.properties')
+if (localPropertiesFile.exists()) {
+    localPropertiesFile.withInputStream { localProperties.load(it) }
+}
+def akhenatenPath = localProperties.getProperty('akhenaten.dir') ?: System.getenv('AKHENATEN_DIR')
+if (akhenatenPath) {
+    def akhenatenDir = file(akhenatenPath)
+    if (!new File(akhenatenDir, 'android/akhenaten/src/main/cpp/CMakeLists.txt').exists()) {
+        throw new GradleException("akhenaten.dir / AKHENATEN_DIR ${akhenatenDir} is not a checkout of Akhenaten")
+    }
+    gradle.ext.akhenatenDir = akhenatenDir
+    include ':akhenaten'
+}

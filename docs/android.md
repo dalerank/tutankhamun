@@ -41,6 +41,18 @@ storage; of the debug build it can be read with
 
     adb shell run-as com.github.dalerank.tutankhamun.debug cat files/tutankhamun_play.log
 
+## Akhenaten in the same app
+
+The app also carries [Akhenaten](https://github.com/dalerank/Akhenaten), the C++ remake of the game: at every start
+a screen asks which of the two to play, the last choice highlighted. Each game runs in its own process (each carries
+its own SDL2) and asks for the game folder with its own picker.
+
+The CI checks out `master` of dalerank/Akhenaten beside the repository and builds its engine into the app
+(the `akhenaten` module of `android/settings.gradle`). Locally the app gets it when `android/local.properties` names a
+checkout (`akhenaten.dir=D:/Work/Akhenaten`) or `AKHENATEN_DIR` does; without one the app is Tutankhamun alone and
+starts it without the question. Akhenaten's native libraries come from its own Gradle build, run once in the
+checkout's `android` folder: `./gradlew :akhenaten:buildAllDependencies`.
+
 ## Google Play
 
 As in Julius, [Gradle Play Publisher](https://github.com/Triple-T/gradle-play-publisher) uploads the bundle signed

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Akhenaten's activity and folder picker in their own process: its native library carries its own SDL2, which
+     must not meet the game's libSDL2.so in one process. The engine chooser (the app's launcher) starts it. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
+
+    <application>
+        <activity
+            android:name=".AkhenatenMainActivity"
+            android:alwaysRetainTaskState="true"
+            android:configChanges="orientation|uiMode|density|screenLayout|screenSize|smallestScreenSize|keyboard|keyboardHidden|navigation"
+            android:exported="false"
+            android:launchMode="singleInstance"
+            android:preferMinimalPostProcessing="true"
+            android:process=":akhenaten"
+            android:resizeableActivity="true"
+            android:screenOrientation="sensorLandscape"
+            android:theme="@android:style/Theme.NoTitleBar.Fullscreen"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".DirectorySelectionActivity"
+            android:exported="false"
+            android:process=":akhenaten"
+            android:theme="@style/Theme.AppCompat.Light.DarkActionBar" />
+    </application>
+
+</manifest>

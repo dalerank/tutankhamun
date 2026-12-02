@@ -1,0 +1,77 @@
+// Akhenaten's engine as the app's second game: libakhenaten.so built by CMake from the checkout's
+// android/akhenaten/src/main/cpp/CMakeLists.txt, its activity, folder picker and file access (the checkout's Java and
+// res), and the checkout's data/ as the assets' data/. The native libraries it links (SDL2, SDL2_mixer, freetype,
+// harfbuzz, libpng, zlib) and imgui come from Akhenaten's own Gradle build: android/prebuilt and _deps of the checkout.
+plugins {
+    id 'com.android.library'
+}
+
+def akhenatenDir = gradle.ext.akhenatenDir
+def akhenatenModuleDir = new File(akhenatenDir, 'android/akhenaten')
+def akhenatenPrebuiltDir = new File(akhenatenDir, 'android/prebuilt')
+def akhenatenDepsDir = new File(akhenatenModuleDir, 'src/main/cpp/_deps')
+def engineAbis = ['arm64-v8a', 'armeabi-v7a', 'x86_64']
+def engineDataAssetsDir = layout.buildDirectory.dir('generated/akhenaten_assets')
+
+tasks.register('syncEngineDataAssets', Sync) {
+    from new File(akhenatenDir, 'data')
+    into engineDataAssetsDir.map { it.dir('data') }
+    exclude 'README.md'
+}
+
+tasks.register('checkAkhenatenDependencies') {
+    doLast {
+        def missing = engineAbis.findAll { !new File(akhenatenPrebuiltDir, "${it}/lib/libSDL2-static.a").exists() }
+        if (!missing.empty || !new File(akhenatenDepsDir, 'imgui-src/imgui.cpp').exists()) {
+            throw new GradleException("Akhenaten's native libraries are not built (${missing.join(', ')}): "
+                    + "run ./gradlew :akhenaten:buildAllDependencies in ${new File(akhenatenDir, 'android')}")
+        }
+    }
+}
+
+android {
+    namespace 'com.github.dalerank.akhenaten'
+    compileSdk 36
+    ndkVersion '27.2.12479018'
+
+    defaultConfig {
+        minSdk 21
+        externalNativeBuild {
+            cmake {
+                arguments '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
+            }
+        }
+        ndk {
+            abiFilters(*engineAbis)
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path new File(akhenatenModuleDir, 'src/main/cpp/CMakeLists.txt')
+            version '3.22.1'
+        }
+    }
+
+    sourceSets {
+        main {
+            java.srcDirs = [new File(akhenatenModuleDir, 'src/main/java')]
+            res.srcDirs = [new File(akhenatenModuleDir, 'src/main/res')]
+            assets.srcDir engineDataAssetsDir
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+tasks.named('preBuild') {
+    dependsOn 'syncEngineDataAssets', 'checkAkhenatenDependencies'
+}
+
+dependencies {
+    implementation project(':sdl')
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+}

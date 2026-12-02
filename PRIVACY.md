@@ -15,10 +15,13 @@ personal data. It sends something only when you send a bug report or an idea you
   saved games into that folder, as the original game does. Its settings and log stay on the device.
 - Crash reports and statistics that Google Play collects for all apps are covered by Google's privacy policy; the
   developer sees them only in an anonymous form.
+- Akhenaten, the second game of the Android app, sends nothing over the network: on Android it has no bug reports,
+  updates or online services. Like Tutankhamun it reads the Pharaoh + Cleopatra folder that you choose and keeps its
+  settings and log on the device.
 - On the desktop, when Discord runs on the same computer, the game shows the current mission in your Discord status
   through Discord's local connection; `config/discord.json` turns this off. The Android app does not do this.
 - The Windows program checks https://github.com/dalerank/tutankhamun/releases for a newer build of itself.
 
 Questions: open an issue at https://github.com/dalerank/tutankhamun/issues.
 
-Last change: 26 November 2026.
+Last change: 2 December 2026.

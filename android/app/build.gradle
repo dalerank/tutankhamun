@@ -1,8 +1,9 @@
 // The app: libmain.so (the game, CMakeLists.txt at the top of the repository), libSDL2.so and libSDL2_mixer.so for
-// arm64-v8a, armeabi-v7a and x86_64, SDL2's Java glue (src/main/java/org/libsdl/app, SDL 2.32.10), the activity and the
-// game folder picker (src/main/java/com/github/dalerank/tutankhamun), and the gameplay configs (config/) as assets,
-// which the activity copies into the app's storage at every start. The store listing and the release notes of Google
-// Play are in src/main/play (Gradle Play Publisher's layout).
+// arm64-v8a, armeabi-v7a and x86_64, SDL2's Java glue (the sdl module), the engine chooser, the activity and the game
+// folder picker (src/main/java/com/github/dalerank/tutankhamun), and the gameplay configs (config/) as assets, which
+// the activity copies into the app's storage at every start. With a checkout of Akhenaten (settings.gradle) the app
+// also carries Akhenaten's engine (the akhenaten module) and the chooser at the start offers both games. The store
+// listing and the release notes of Google Play are in src/main/play (Gradle Play Publisher's layout).
 plugins {
     id 'com.android.application'
     id 'com.github.triplet.play'
@@ -42,6 +43,7 @@ android {
         targetSdk 36
         versionCode appVersionCode
         versionName "0.1.${appVersionCode}"
+        buildConfigField 'boolean', 'HAS_AKHENATEN', findProject(':akhenaten') != null ? 'true' : 'false'
         externalNativeBuild {
             cmake {
                 arguments '-DANDROID_STL=c++_static', '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
@@ -91,6 +93,10 @@ android {
         }
     }
 
+    buildFeatures {
+        buildConfig true
+    }
+
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
         targetCompatibility JavaVersion.VERSION_1_8
@@ -117,5 +123,9 @@ play {
 }
 
 dependencies {
+    implementation project(':sdl')
+    if (findProject(':akhenaten') != null) {
+        implementation project(':akhenaten')
+    }
     implementation 'androidx.appcompat:appcompat:1.6.1'
 }

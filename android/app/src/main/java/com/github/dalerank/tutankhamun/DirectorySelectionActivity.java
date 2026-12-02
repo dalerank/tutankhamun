@@ -59,7 +59,7 @@ public class DirectorySelectionActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        setContentView(R.layout.activity_directory_selection);
+        setContentView(R.layout.activity_game_folder);
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.rootView), (v, windowInsets) -> {
             Insets insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -67,7 +67,7 @@ public class DirectorySelectionActivity extends AppCompatActivity {
             return WindowInsetsCompat.CONSUMED;
         });
 
-        Button button = findViewById(R.id.directory_selector_button);
+        Button button = findViewById(R.id.game_folder_button);
         button.setOnClickListener(v -> directorySelectionLauncher.launch(Uri.EMPTY));
 
         if (savedInstanceState == null && getIntent().getBooleanExtra(ARG_SKIP_INSTRUCTIONS, false)) {

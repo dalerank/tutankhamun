@@ -7,6 +7,7 @@ THE GAME FILES ARE NOT INCLUDED. You need an installed Pharaoh + Cleopatra 2.1 (
 • Touch controls: tap to click, long press to right click, drag to scroll and to lay roads, walls and canals
 • Tap to place a building's ghost, tap it again to build; a button cancels the building
 • The on-screen keyboard for player names and saved games
+• Two games in one app: Tutankhamun, the original rules written again in C, and Akhenaten, a C++ remake with optional improvements; a screen at the start asks which to play
 • Landscape, full screen, on phones and tablets
 
 The app collects no data and needs no internet connection.

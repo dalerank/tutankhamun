@@ -25,12 +25,8 @@
         android:label="@string/app_name"
         android:theme="@android:style/Theme.NoTitleBar.Fullscreen">
         <activity
-            android:name=".TutankhamunActivity"
-            android:alwaysRetainTaskState="true"
-            android:configChanges="orientation|uiMode|density|screenLayout|screenSize|smallestScreenSize|keyboard|keyboardHidden|navigation"
+            android:name=".EngineChooserActivity"
             android:exported="true"
-            android:launchMode="singleInstance"
-            android:resizeableActivity="true"
             android:screenOrientation="sensorLandscape">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -38,8 +34,18 @@
             </intent-filter>
         </activity>
         <activity
+            android:name=".TutankhamunActivity"
+            android:alwaysRetainTaskState="true"
+            android:configChanges="orientation|uiMode|density|screenLayout|screenSize|smallestScreenSize|keyboard|keyboardHidden|navigation"
+            android:exported="false"
+            android:launchMode="singleInstance"
+            android:process=":tutankhamun"
+            android:resizeableActivity="true"
+            android:screenOrientation="sensorLandscape" />
+        <activity
             android:name=".DirectorySelectionActivity"
             android:exported="false"
+            android:process=":tutankhamun"
             android:theme="@style/Theme.AppCompat.NoActionBar" />
 
         <meta-data

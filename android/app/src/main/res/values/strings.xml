@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Tutankhamun</string>
-    <string name="directory_selector_instructions">"Tutankhamun needs the files of your own Pharaoh + Cleopatra 2.1 (GOG, Steam or the CD-ROM version updated to 2.1) to run. Please follow these steps:\n\n1. Copy your whole Pharaoh + Cleopatra folder (the one with Data, campaign.txt and Pharaoh_Text.eng) from your computer to your Android device, with USB file transfer or a similar tool.\n\n2. Select that folder with the button below. The game also keeps your players and saved games there, as the original does."</string>
-    <string name="directory_selector_button">Select the game folder</string>
+    <string name="game_folder_instructions">"Tutankhamun needs the files of your own Pharaoh + Cleopatra 2.1 (GOG, Steam or the CD-ROM version updated to 2.1) to run. Please follow these steps:\n\n1. Copy your whole Pharaoh + Cleopatra folder (the one with Data, campaign.txt and Pharaoh_Text.eng) from your computer to your Android device, with USB file transfer or a similar tool.\n\n2. Select that folder with the button below. The game also keeps your players and saved games there, as the original does."</string>
+    <string name="game_folder_button">Select the game folder</string>
+    <string name="engine_chooser_title">Pharaoh + Cleopatra</string>
+    <string name="engine_tutankhamun_name">Tutankhamun</string>
+    <string name="engine_tutankhamun_description">The original game 2.1, written again in C: the same rules and saved games</string>
+    <string name="engine_akhenaten_name">Akhenaten</string>
+    <string name="engine_akhenaten_description">The game remade in C++, with optional improvements; a work in progress</string>
 </resources>
