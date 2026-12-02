@@ -4,6 +4,7 @@
 #ifndef TEXT_LANG_PACK_H
 #define TEXT_LANG_PACK_H
 
+#include <stddef.h>
 #include <stdint.h>
 
 enum lang_pack_texts {
@@ -27,5 +28,7 @@ const char *lang_pack_codes(void);
 void lang_pack_startup(void);
 // the language's text of a group's entry, 0 when it has none (lang_get_string uses the game's file then)
 const char *lang_pack_string(int32_t group, int32_t index);
+const char *lang_pack_code(void);
+void lang_pack_game_text(const char *utf8, char *text, size_t size);
 
 #endif

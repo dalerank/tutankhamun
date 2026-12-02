@@ -162,6 +162,7 @@ set(TUTANKHAMUN_SOURCES
     src/app/app_files.c
     src/app/app_icon.c
     src/app/app_language.c
+    src/app/app_other_engine.c
     src/app/app_screen.c
     src/app/game_dir.c
     src/app/main.c

@@ -1,7 +1,7 @@
 // The main menu: the logo window, the menu background and the front menu with its buttons (new game, the web site or
-// Free play, the editor, high scores, exit) and the play mode's link buttons; the player's game menu, the mission
-// selection of a campaign period, the player name input and the campaign queries they use. A period is open when a
-// played mission of it has no follow-up link; Cleopatra's periods 5..8 are always open.
+// Free play, the editor, high scores, exit), the play mode's link buttons and the switch to Akhenaten; the player's game
+// menu, the mission selection of a campaign period, the player name input and the campaign queries they use. A period
+// is open when a played mission of it has no follow-up link; Cleopatra's periods 5..8 are always open.
 //
 // The replay selection counts no period as done: every period stays open there.
 
@@ -34,6 +34,7 @@
 #include "text/lang.h"
 #include "text/text_lookup.h"
 #include "widget/widget_data.h"
+#include "window/engine_switch.h"
 #include "window/file_dialog_buttons.h"
 #include "window/file_list.h"
 #include "window/free_play.h"
@@ -514,6 +515,7 @@ void menu_background_draw(void)
 {
     image_draw(image_group(IMAGE_GROUP_MENU_BACKGROUND), ui_origin_x, ui_origin_y);
     main_menu_links_keep_background();
+    engine_switch_find_engine();
     label_animation[LABEL_SLOT_REFRESH_COUNTDOWN] = LABEL_FULLY_GROWN;
 }
 
@@ -541,4 +543,5 @@ void front_menu_draw(void)
     }
     main_menu_links_draw();
     main_menu_version_draw();
+    engine_switch_draw();
 }

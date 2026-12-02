@@ -64,6 +64,12 @@ the sidebar has no room for it) opens a form for a bug or an idea, as in Akhenat
 a screenshot of the city taken when the form opened to `https://playshhhit.com/tutankhamun`, which opens an issue
 in this repository. Nothing is sent without "Send".
 
+**Akhenaten**: the Eye of Horus at the top right of the front menu switches to
+[Akhenaten](https://github.com/dalerank/Akhenaten), the C++ remake of the game, when `akhenaten.exe` is beside
+`tutankhamun.exe`: "Switch" starts it with the same game directory and window (`--window --size WxH`, or
+`--fullscreen`) and closes this game, which stays when Akhenaten does not start. Without `akhenaten.exe` the icon is
+dimmed and the dialog offers its download page instead.
+
 ## Building
 
 Windows 10/11 with Visual Studio 2022 ("Desktop development with C++"), CMake 3.22 or newer and git. The game builds

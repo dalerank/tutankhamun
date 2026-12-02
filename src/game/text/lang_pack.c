@@ -238,6 +238,11 @@ static const char *latin_replacement(uint32_t c)
     }
 }
 
+static int32_t is_game_character(uint32_t c)
+{
+    return c < 0x80 || (c >= 0xA0 && c <= 0xFF);
+}
+
 // the UTF-8 text in the game's characters at the end of the pool with its terminator
 static int32_t pool_add_string(pack_pool *pool, const char *text, size_t *offset)
 {
@@ -245,7 +250,7 @@ static int32_t pool_add_string(pack_pool *pool, const char *text, size_t *offset
     const uint8_t *p = (const uint8_t *) text;
     while (*p) {
         uint32_t c = utf8_next(&p);
-        if (c < 0x80 || (c >= 0xA0 && c <= 0xFF)) {
+        if (is_game_character(c)) {
             if (!pool_put(pool, (char) c)) {
                 return 0;
             }
@@ -607,6 +612,28 @@ void lang_pack_startup(void)
     if (info > 0) {
         switch_to(info);
     }
+}
+
+const char *lang_pack_code(void)
+{
+    return pack_infos[current_info].code;
+}
+
+void lang_pack_game_text(const char *utf8, char *text, size_t size)
+{
+    size_t at = 0;
+    const uint8_t *p = (const uint8_t *) utf8;
+    while (*p && at + 1 < size) {
+        uint32_t c = utf8_next(&p);
+        if (is_game_character(c)) {
+            text[at++] = (char) c;
+            continue;
+        }
+        for (const char *r = latin_replacement(c); *r && at + 1 < size; r++) {
+            text[at++] = *r;
+        }
+    }
+    text[at] = 0;
 }
 
 const char *lang_pack_string(int32_t group, int32_t index)

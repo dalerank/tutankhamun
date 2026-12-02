@@ -43,6 +43,7 @@ static const config_table *const tables[] = {
     &enemy_formation_layout_table,
     &enemy_name_group_table,
     &enemy_theft_percentage_table,
+    &engine_switch_text_table,
     &event_type_text_table,
     &event_type_table,
     &farm_harvest_month_table,

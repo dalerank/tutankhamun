@@ -45,6 +45,7 @@ extern const config_table enemy_foot_rule_table;
 extern const config_table enemy_formation_layout_table;
 extern const config_table enemy_name_group_table;
 extern const config_table enemy_theft_percentage_table;
+extern const config_table engine_switch_text_table;
 extern const config_table event_type_text_table;
 extern const config_table event_type_table;
 extern const config_table farm_harvest_month_table;

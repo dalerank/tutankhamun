@@ -1,0 +1,6 @@
+// Written by tutankhamun --export-configs from the built-in table; edit to change the game.
+// A record or a field left out keeps the built-in value.
+[
+    { "language": "en", "question": "Akhenaten — the game remade in C++, with optional improvements; a work in progress. Switch to Akhenaten?", "switch": "Switch", "download": "Download", "cancel": "Cancel", "start_failed": "Could not start Akhenaten" },
+    { "language": "ru", "question": "Akhenaten — игра, переделанная на C++, с необязательными улучшениями; в разработке. Перейти в Akhenaten?", "switch": "Перейти", "download": "Скачать", "cancel": "Отмена", "start_failed": "Не удалось запустить Akhenaten" }
+]

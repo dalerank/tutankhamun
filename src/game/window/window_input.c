@@ -50,6 +50,7 @@
 #include "window/language_options.h"
 #include "window/empire_scroll.h"
 #include "window/empire_window.h"
+#include "window/engine_switch.h"
 #include "window/file_dialog_buttons.h"
 #include "window/free_play.h"
 #include "window/high_scores.h"
@@ -139,6 +140,9 @@ static int32_t city_overlay_window(on_click_fn on_click)
 static void input_front_menu(void)
 {
     if (window_free_play_handle_input()) {
+        return;
+    }
+    if (engine_switch_handle_input()) {
         return;
     }
     if (main_menu_links_handle_mouse()) {

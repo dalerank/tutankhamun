@@ -106,7 +106,7 @@ static int32_t blend_channel(int32_t under, int32_t over, int32_t alpha)
     return under + (over - under) * alpha / ALPHA_OPAQUE;
 }
 
-static uint16_t blend_pixel(uint16_t screen, uint16_t color, int32_t alpha, int32_t hovered)
+uint16_t main_menu_link_blend_pixel(uint16_t screen, uint16_t color, int32_t alpha, int32_t hovered)
 {
     rgb565_channels under = channels_of_screen_pixel(screen);
     rgb565_channels over = icon_channels(color, hovered);
@@ -149,7 +149,7 @@ static void draw_link(int32_t link)
             }
             int32_t pixel = row * MAIN_MENU_LINK_ICON_SIZE + column;
             uint16_t background = kept_background[link][pixel];
-            uint16_t drawn = blend_pixel(background, main_menu_link_icon_colors[link][pixel], main_menu_link_icon_alpha[link][pixel], hovered);
+            uint16_t drawn = main_menu_link_blend_pixel(background, main_menu_link_icon_colors[link][pixel], main_menu_link_icon_alpha[link][pixel], hovered);
             pixel_write(screen_pixel_address(x, y), drawn);
         }
     }

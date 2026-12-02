@@ -14,6 +14,7 @@ under AGPL-3.0 as a whole: every build of tutankhamun contains all of them.
 | src/platform/sound_device.c, src/platform/screen.c | Julius (github.com/bvschaik/julius) | AGPL-3.0 | AGPL-3.0.txt (the same text as Julius' LICENSE.txt) |
 | src/game/window/display_resolution_list.c (the list drawn as Julius' select list, the entries as Akhenaten's display options) | Julius, Akhenaten | AGPL-3.0 | AGPL-3.0.txt |
 | src/game/window/main_menu_link_icons.c (the Discord and Patreon pictures; the Patreon picture's button opens the author's site, dalerank.github.io) | Akhenaten | AGPL-3.0 | AGPL-3.0.txt |
+| res/akhenaten_256.png (Akhenaten's icon) and src/game/window/engine_switch_icon.c (it at 48x48, the front menu's switch to Akhenaten) | Akhenaten | AGPL-3.0 | AGPL-3.0.txt |
 | src/platform/discord_rpc.c, discord_rpc.h (the Discord presence over the client's pipe, a C port of src/platform/discord_rpc.cpp, commit 8ec540693) and src/game/game/discord_presence.c (its content, as src/scripts/discord_presence.js has it) | Akhenaten | AGPL-3.0 | AGPL-3.0.txt |
 | src/platform/cursor.c, cursor.h (the play build's cursors: the arrow, shovel and sword pixel art, which Akhenaten has from Julius, and their SDL colour cursors) | Akhenaten, Julius | AGPL-3.0 | AGPL-3.0.txt |
 

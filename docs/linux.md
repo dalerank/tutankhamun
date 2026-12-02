@@ -28,6 +28,9 @@ the log `tutankhamun_play.log` are in `~/.config/tutankhamun/` (`$XDG_CONFIG_HOM
 (`./Tutankhamun-x86_64.AppImage --export-configs ~/.config/tutankhamun/config` writes a full set to edit). The game
 writes the players and saved games into the game directory, as on Windows.
 
+The front menu's switch to Akhenaten (as [on Windows](windows.md#running)) looks for `akhenaten.linux` or `akhenaten`
+beside the program, as in Akhenaten's own packages that carry this game; the AppImage alone has none beside it.
+
 ## Building
 
 A 64-bit Linux with GCC 9+ or Clang 10+, CMake 3.22 or newer, Ninja, git, wget and the development headers SDL is

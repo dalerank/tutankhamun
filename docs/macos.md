@@ -24,6 +24,9 @@ plus the Steam library in `~/Library/Application Support/Steam`. From the Termin
 `config` there with your own gameplay tables replaces the configs inside the app. The game writes the players and
 saved games into the game directory, as on Windows.
 
+The front menu's switch to Akhenaten (as [on Windows](windows.md#running)) works when this app is
+`Contents/Helpers/Tutankhamun.app` inside `Akhenaten.app`, as Akhenaten's own app carries it.
+
 ## Building
 
 The Xcode command line tools (`xcode-select --install`), CMake 3.22 or newer and git, for example from Homebrew

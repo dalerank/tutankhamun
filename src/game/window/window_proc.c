@@ -50,6 +50,7 @@
 #include "window/building_menu.h"
 #include "window/display_resolution_list.h"
 #include "window/empire_editor_input.h"
+#include "window/engine_switch.h"
 #include "window/file_dialog_buttons.h"
 #include "window/hotkeys.h"
 #include "window/input_dialogs.h"
@@ -239,6 +240,10 @@ static int32_t key_down_ends_message(void *hwnd, uintptr_t key)
         case PLATFORM_KEY_ESCAPE: {
             if (window_current_id == WINDOW_REPORT_BUG) {
                 report_bug_close();
+                return 1;
+            }
+            if (window_current_id == WINDOW_FRONT_MENU && engine_switch_dialog_shown()) {
+                engine_switch_dialog_close();
                 return 1;
             }
             video_stop();
