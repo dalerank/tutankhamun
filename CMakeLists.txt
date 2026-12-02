@@ -13,7 +13,7 @@ project(tutankhamun C CXX)
 # decoder for the videos and parson for the JSON configs. Windows (MSVC, Win32 or x64), Linux (GCC or Clang, 64-bit;
 # the AppImage: packaging/linux), macOS (Apple Clang; the app bundle Tutankhamun.app for one architecture,
 # -DCMAKE_OSX_ARCHITECTURES=arm64 or x86_64, as Akhenaten builds; the disk image: packaging/macos) and Android (the
-# NDK through the Gradle project in android/: the game is libmain.so beside a shared SDL2 and SDL2_mixer) and the
+# NDK through the Gradle project in android/: the game is libmain.so with SDL2 and SDL2_mixer inside) and the
 # browser (Emscripten: emcmake cmake; tutankhamun.html, .js and .wasm with Emscripten's SDL2 ports) and the iPhone and
 # iPad (-G Xcode -DCMAKE_SYSTEM_NAME=iOS: the app bundle Tutankhamun.app, packaging/ios).
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
@@ -52,7 +52,7 @@ file(GLOB_RECURSE GAME_SOURCES CONFIGURE_DEPENDS src/game/*.c)
 
 # The platform: SDL2 window, input and SDL_mixer audio; static SDL2 + SDL2_mixer built once per build folder
 # (cmake/TutankhamunBuildSDL.cmake; -DTUTANKHAMUN_SDL_LIBS_DIR=<dir> shares the built libraries between build folders),
-# shared ones on Android (cmake/TutankhamunAndroidSDL.cmake).
+# fetched by the game's CMake run on Android (cmake/TutankhamunAndroidSDL.cmake).
 add_library(tutankhamun_platform STATIC EXCLUDE_FROM_ALL
     src/platform/screen.c
     src/platform/sound_device.c
@@ -69,7 +69,7 @@ elseif(ANDROID)
     if(NOT TUTANKHAMUN_SDL_READY)
         message(FATAL_ERROR "SDL2 / SDL2_mixer did not become ready")
     endif()
-    target_link_libraries(tutankhamun_platform PUBLIC SDL2_mixer::SDL2_mixer SDL2::SDL2)
+    target_link_libraries(tutankhamun_platform PUBLIC SDL2_mixer::SDL2_mixer-static SDL2::SDL2-static)
     find_library(ANDROID_LOG_LIBRARY log)
     find_library(ANDROID_SYSTEM_LIBRARY android)
     target_link_libraries(tutankhamun_platform PUBLIC ${ANDROID_LOG_LIBRARY} ${ANDROID_SYSTEM_LIBRARY} ${CMAKE_DL_LIBS} m)

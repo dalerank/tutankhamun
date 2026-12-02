@@ -32,8 +32,8 @@ Gradle finds the SDK through `ANDROID_HOME` or `android/local.properties` (`sdk.
 | `./gradlew assembleRelease` | the release APK, package `com.github.dalerank.tutankhamun`, signed with the debug key | `android/app/build/outputs/apk/release/app-release.apk` |
 | `./gradlew installDebug` | the debug APK, installed on the connected device (USB debugging on) | |
 
-The APK holds `libmain.so` (the game, built by CMake from the top `CMakeLists.txt`), `libSDL2.so` and
-`libSDL2_mixer.so` for arm64-v8a, armeabi-v7a and x86_64, and the `config` folder as assets, copied from the
+The APK holds `libmain.so` (the game, built by CMake from the top `CMakeLists.txt`, with SDL2 and SDL2_mixer linked
+in) for arm64-v8a, armeabi-v7a and x86_64, and the `config` folder as assets, copied from the
 repository at every build. The first build fetches SDL2 and SDL2_mixer and builds them for the three ABIs, so it takes
 a while. An APK built elsewhere is signed with another debug key: uninstall the app before installing it
 (`adb install -r <apk>` replaces one with the same key). The game's log is `tutankhamun_play.log` in the app's

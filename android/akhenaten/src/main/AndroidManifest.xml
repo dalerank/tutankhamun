@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Akhenaten's activity and folder picker in their own process: its native library carries its own SDL2, which
-     must not meet the game's libSDL2.so in one process. The engine chooser (the app's launcher) starts it. -->
+<!-- Akhenaten's activity and folder picker in their own process: each game's native library carries its own SDL2,
+     and SDL's Java glue keeps its state in statics. The engine chooser (the app's launcher) starts it. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />

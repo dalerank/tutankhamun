@@ -1,4 +1,4 @@
-// The app: libmain.so (the game, CMakeLists.txt at the top of the repository), libSDL2.so and libSDL2_mixer.so for
+// The app: libmain.so (the game, CMakeLists.txt at the top of the repository, with SDL2 and SDL2_mixer linked in) for
 // arm64-v8a, armeabi-v7a and x86_64, SDL2's Java glue (the sdl module), the engine chooser, the activity and the game
 // folder picker (src/main/java/com/github/dalerank/tutankhamun), and the gameplay configs (config/) as assets, which
 // the activity copies into the app's storage at every start. With a checkout of Akhenaten (settings.gradle) the app

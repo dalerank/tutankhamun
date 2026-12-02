@@ -41,7 +41,7 @@ public class TutankhamunActivity extends SDLActivity {
 
     @Override
     protected String[] getLibraries() {
-        return new String[]{"SDL2", "SDL2_mixer", "main"};
+        return new String[]{"main"};
     }
 
     @Override
