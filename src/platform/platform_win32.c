@@ -1,13 +1,15 @@
 // The platform functions on Windows. The clocks, the keyboard and cursor state, the message pump and the message box
 // call the function the front end bound to them (platform_bind), or else the Windows function; the rest call Windows
 // directly. A web address of the main menu's links opens in the desktop's browser only when the play mode allowed the
-// links.
+// links. Another program starts through CreateProcessW, its arguments quoted as CommandLineToArgvW reads them, without
+// the system's "Unsupported 16-Bit Application" box when the file is no program.
 
 #include "platform/platform_win32.h"
 
 #include "platform/platform_dialog.h"
 #include "platform/platform_input.h"
 #include "platform/platform_message.h"
+#include "platform/platform_program.h"
 #include "platform/platform_shell.h"
 #include "platform/platform_system.h"
 #include "platform/platform_time.h"
@@ -17,7 +19,9 @@
 #include <mmsystem.h>
 #include <shellapi.h>
 #include <assert.h>
+#include <stdlib.h>
 #include <string.h>
+#include <wchar.h>
 
 static_assert(sizeof(platform_rect) == sizeof(RECT), "platform_rect is a Windows RECT");
 static_assert(sizeof(MSG) <= sizeof(((platform_message *) 0)->native), "platform_message has room for a Windows MSG");
@@ -359,6 +363,117 @@ void platform_desktop_text_end(void *dc)
 void platform_shell_open(void *window, const char *operation, const char *file)
 {
     ShellExecuteA((HWND) window, operation, file, 0, 0, SW_SHOW);
+}
+
+typedef struct command_line {
+    char *text;
+    size_t length;
+    size_t capacity;
+} command_line;
+
+static bool command_line_put(command_line *line, char c, size_t count)
+{
+    if (line->length + count + 1 > line->capacity) {
+        size_t capacity = (line->length + count + 1) * 2;
+        char *text = realloc(line->text, capacity);
+        if (!text) {
+            return false;
+        }
+        line->text = text;
+        line->capacity = capacity;
+    }
+    memset(line->text + line->length, c, count);
+    line->length += count;
+    line->text[line->length] = 0;
+    return true;
+}
+
+static bool command_line_put_quoted(command_line *line, const char *argument)
+{
+    bool ok = command_line_put(line, '"', 1);
+    const char *p = argument;
+    while (ok && *p) {
+        size_t backslashes = 0;
+        while (*p == '\\') {
+            backslashes++;
+            p++;
+        }
+        if (*p == 0) {
+            ok = command_line_put(line, '\\', backslashes * 2);
+        } else if (*p == '"') {
+            ok = command_line_put(line, '\\', backslashes * 2 + 1) && command_line_put(line, '"', 1);
+            p++;
+        } else {
+            ok = command_line_put(line, '\\', backslashes) && command_line_put(line, *p, 1);
+            p++;
+        }
+    }
+    return ok && command_line_put(line, '"', 1);
+}
+
+static bool command_line_of(command_line *line, const char *path, const char *const *arguments)
+{
+    bool ok = command_line_put_quoted(line, path);
+    for (int32_t i = 0; ok && arguments[i] && i < PLATFORM_PROGRAM_MAX_ARGUMENTS; i++) {
+        ok = command_line_put(line, ' ', 1) && command_line_put_quoted(line, arguments[i]);
+    }
+    return ok;
+}
+
+static wchar_t *wide_text(const char *text)
+{
+    int32_t length = MultiByteToWideChar(CP_ACP, 0, text, -1, 0, 0);
+    wchar_t *wide = length > 0 ? malloc((size_t) length * sizeof(wchar_t)) : 0;
+    if (wide && MultiByteToWideChar(CP_ACP, 0, text, -1, wide, length) != length) {
+        free(wide);
+        wide = 0;
+    }
+    return wide;
+}
+
+static wchar_t *folder_of(const wchar_t *path)
+{
+    wchar_t *folder = _wcsdup(path);
+    wchar_t *slash = folder ? wcsrchr(folder, L'\\') : 0;
+    wchar_t *other = folder ? wcsrchr(folder, L'/') : 0;
+    slash = other > slash ? other : slash;
+    if (!slash) {
+        free(folder);
+        return 0;
+    }
+    *slash = 0;
+    return folder;
+}
+
+bool platform_start_program(const char *path, const char *const *arguments)
+{
+    command_line line = { 0, 0, 0 };
+    bool started = false;
+    wchar_t *wide_path = wide_text(path);
+    wchar_t *wide_line = command_line_of(&line, path, arguments) ? wide_text(line.text) : 0;
+    wchar_t *folder = wide_path ? folder_of(wide_path) : 0;
+    if (wide_path && wide_line) {
+        STARTUPINFOW startup;
+        PROCESS_INFORMATION process;
+        memset(&startup, 0, sizeof(startup));
+        memset(&process, 0, sizeof(process));
+        startup.cb = sizeof(startup);
+        DWORD error_mode = 0;
+        bool quiet = SetThreadErrorMode(SEM_FAILCRITICALERRORS, &error_mode) != 0;
+        started = CreateProcessW(wide_path, wide_line, 0, 0, FALSE, CREATE_DEFAULT_ERROR_MODE, 0, folder, &startup, &process) != 0;
+        if (quiet) {
+            SetThreadErrorMode(error_mode, 0);
+        }
+        if (started) {
+            CloseHandle(process.hThread);
+            CloseHandle(process.hProcess);
+        }
+    }
+    free(folder);
+    free(wide_line);
+    free(wide_path);
+    free(line.text);
+    return started;
 }
 
 void platform_debug_output(const char *text)

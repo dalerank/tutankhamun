@@ -2,14 +2,15 @@
 // message pump and the message box call the function the front end bound to them (platform_bind), or else an answer of
 // their own: there is no system message queue, so an unbound peek finds no message. The game's window is the SDL window
 // (platform_main_window); a document or a web address opens with xdg-open (open on macOS, SDL_OpenURL on Android), a
-// web address of the main menu's links only when the play mode allowed the links. The desktop text of the loading
-// screen is not drawn.
+// web address of the main menu's links only when the play mode allowed the links. Another program starts detached
+// (a double fork), its exec's failure told back through a pipe. The desktop text of the loading screen is not drawn.
 
 #include "platform/platform_win32.h"
 
 #include "platform/platform_dialog.h"
 #include "platform/platform_input.h"
 #include "platform/platform_message.h"
+#include "platform/platform_program.h"
 #include "platform/platform_shell.h"
 #include "platform/platform_system.h"
 #include "platform/platform_time.h"
@@ -17,6 +18,8 @@
 
 #include "SDL.h"
 
+#include <errno.h>
+#include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -306,6 +309,80 @@ static void run_detached(const char *program, const char *argument)
     if (child > 0) {
         waitpid(child, NULL, 0);
     }
+}
+#endif
+
+#if defined(PLATFORM_OPENS_URL_WITH_SDL) || defined(__EMSCRIPTEN__)
+bool platform_start_program(const char *path, const char *const *arguments)
+{
+    return false;
+}
+#else
+static void start_in_grandchild(const char *folder, char *const *argv, int report)
+{
+    setsid();
+    if (folder[0] && chdir(folder) != 0) {
+        int error = errno;
+        ssize_t written = write(report, &error, sizeof(error));
+        (void) written;
+        _exit(127);
+    }
+    execv(argv[0], argv);
+    int error = errno;
+    ssize_t written = write(report, &error, sizeof(error));
+    (void) written;
+    _exit(127);
+}
+
+static bool start_failure_reported(int report)
+{
+    int error = 0;
+    ssize_t got;
+    do {
+        got = read(report, &error, sizeof(error));
+    } while (got < 0 && errno == EINTR);
+    return got != 0;
+}
+
+bool platform_start_program(const char *path, const char *const *arguments)
+{
+    char *argv[PLATFORM_PROGRAM_MAX_ARGUMENTS + 2];
+    int32_t count = 0;
+    argv[count++] = (char *) path;
+    while (arguments[count - 1] && count <= PLATFORM_PROGRAM_MAX_ARGUMENTS) {
+        argv[count] = (char *) arguments[count - 1];
+        count++;
+    }
+    argv[count] = NULL;
+    char folder[PLATFORM_PROGRAM_PATH_SIZE];
+    snprintf(folder, sizeof(folder), "%s", path);
+    char *slash = strrchr(folder, '/');
+    if (slash) {
+        slash[slash == folder ? 1 : 0] = 0;
+    } else {
+        folder[0] = 0;
+    }
+    int report[2];
+    if (pipe(report) != 0) {
+        return false;
+    }
+    fcntl(report[0], F_SETFD, FD_CLOEXEC);
+    fcntl(report[1], F_SETFD, FD_CLOEXEC);
+    pid_t child = fork();
+    if (child == 0) {
+        close(report[0]);
+        pid_t grandchild = fork();
+        if (grandchild == 0) {
+            start_in_grandchild(folder, argv, report[1]);
+        }
+        _exit(grandchild > 0 ? 0 : 1);
+    }
+    close(report[1]);
+    int status = 0;
+    bool forked = child > 0 && waitpid(child, &status, 0) == child && WIFEXITED(status) && WEXITSTATUS(status) == 0;
+    bool started = forked && !start_failure_reported(report[0]);
+    close(report[0]);
+    return started;
 }
 #endif
 
