@@ -342,7 +342,11 @@ void message_list_delete_message(void)
 
 void message_dialog_show_help(void)
 {
-    window_message_dialog_close();
+    if (window_current_id == WINDOW_MESSAGE_DIALOG) {
+        window_message_dialog_close();
+    } else if (window_current_id == WINDOW_ADVISOR_COMMENT) {
+        window_current_id = WINDOW_ADVISORS;
+    }
     window_message_dialog_show(MESSAGE_DIALOG_HELP, 0, 0);
 }
 
