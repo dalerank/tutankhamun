@@ -27,6 +27,30 @@ saved games into the game directory, as on Windows.
 The front menu's switch to Akhenaten (as [on Windows](windows.md#running)) works when this app is
 `Contents/Helpers/Tutankhamun.app` inside `Akhenaten.app`, as Akhenaten's own app carries it.
 
+### Getting the game data from the GOG installer (no Windows or Wine needed)
+
+If you own Pharaoh + Cleopatra on GOG, you can extract the game files directly on your Mac with 
+[innoextract](https://constexpr.org/innoextract/).
+
+1. Sign in to GOG, open your library, and download the **offline backup installer** for Pharaoh + Cleopatra (a `setup_….exe` file).
+
+2. Install innoextract using [Homebrew](https://brew.sh):
+
+   ```sh
+   brew install innoextract
+   ```
+
+3. Extract the installer. Adjust the path if your file is somewhere else:
+
+   ```sh
+   mkdir -p ~/Games/Pharaoh
+   innoextract --gog -d ~/Games/Pharaoh ~/Downloads/setup_pharaoh*.exe
+   ```
+
+4. Start Tutankhamun and select `~/Games/Pharaoh/app/` when asked for the game folder.
+
+Keep this folder somewhere permanent: saved games are written into it.
+
 ## Building
 
 The Xcode command line tools (`xcode-select --install`), CMake 3.22 or newer and git, for example from Homebrew
